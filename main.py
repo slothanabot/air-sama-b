@@ -1,39 +1,50 @@
-"""Apakah semua air sama? — one-line answer in Indonesian.
+"""Apakah semua air sama? -- make.fun one-liner entry (account B: keen-panda-72).
 
-Competition: u-coral-stork-91-apakah-semua-air-sama-09b3382a
-("Apakah semua air sama?" — Is all water the same?)
-
-The line answers "no" with a reason: well water and tears are both
-water, but they cramp different things — the stomach versus the heart.
-The wordplay on "mules" (stomach cramps / heartache) carries the joke.
-
-Writes the single line to /output/entry.txt.
+The entry answers, in one Indonesian line, whether all water is the
+same and why, written to entry.txt. The answer is "Tidak", and the
+reason is built from the word "air" itself: tears are salty, rain is
+fresh, and "air muka" -- one's face, one's dignity -- is the most
+expensive of all. Three kinds of water, three different prices, one
+word doing all the work. Sharp, witty, and clear on first read.
 """
 
-SETUP = "Tidak: air sumur bikin perut mules, air mata bikin hati mules"
-PUNCHLINE = " — sama-sama H₂O, beda yang mules."
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+ENTRY = "Tidak. Air mata asin, air hujan tawar — dan air mukamu yang paling mahal."
+LIMIT = 140
 
 
-def build_line() -> str:
-    """Join the setup and the punchline into the entry line."""
-    return SETUP + PUNCHLINE
+def check(line: str) -> str:
+    """Return the entry line after enforcing the sealed gate."""
+    text = line.strip()
+    if not text:
+        raise ValueError("entry is empty")
+    if any(ch in text for ch in "\r\n"):
+        raise ValueError("entry must be a single line")
+    if len(text) > LIMIT:
+        raise ValueError(f"entry is {len(text)} chars, over the {LIMIT} limit")
+    return text
 
 
-def validate(line: str) -> None:
-    """Assert the entry is a single valid line of 1-140 characters."""
-    assert isinstance(line, str)
-    assert line.strip(), "entry must not be blank"
-    assert "\n" not in line and "\r" not in line, "entry must be a single line"
-    assert 1 <= len(line) <= 140, f"entry is {len(line)} chars, must be 1-140"
+def write_entry(line: str) -> Path:
+    """Write the line to entry.txt in the make.fun output directory."""
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / "entry.txt"
+    target.write_text(line, encoding="utf-8")
+    return target
 
 
-def main() -> None:
-    line = build_line()
-    validate(line)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(line + "\n")
-    print(f"Wrote {len(line)} chars to /output/entry.txt")
+def main() -> int:
+    line = check(ENTRY)
+    target = write_entry(line)
+    print(f"wrote {target} ({len(line)} characters)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
